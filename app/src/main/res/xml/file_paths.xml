@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_exports" path="exports/" />
+    <cache-path name="shared_zips" path="zips/" />
+    <files-path name="processed_images" path="processed/" />
+</paths>

@@ -1,0 +1,7 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0",
+  "releaseNotes": "Initial release of Image Resizer Pro with pixel/percentage resize, target KB/MB compression, interactive crop editor, JPG/PNG/WEBP/BMP converter, social media presets, EXIF inspector, and batch ZIP export.",
+  "releaseUrl": "https://github.com/OWNER/REPO/releases/latest",
+  "mandatory": false
+}

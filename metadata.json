@@ -1,0 +1,6 @@
+{
+  "name": "Image Resizer Pro",
+  "description": "All-in-one local image resizer, compressor, interactive crop editor, format converter, social media presets, EXIF inspector, and batch ZIP processor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
