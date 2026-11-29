@@ -23,7 +23,8 @@ data class UserSettings(
   val defaultAlgorithm: ResampleAlgorithm = ResampleAlgorithm.BICUBIC,
   val filenamePrefix: String = "resized_",
   val language: AppLanguage = AppLanguage.ENGLISH,
-  val versionJsonUrl: String = "https://raw.githubusercontent.com/OWNER/REPO/main/version.json",
+  val versionJsonUrl: String =
+    "https://raw.githubusercontent.com/jeebanrai05-eng/Image-resizer/main/version.json",
 )
 
 class SettingsRepository(private val context: Context) {
@@ -58,7 +59,7 @@ class SettingsRepository(private val context: Context) {
             ?: AppLanguage.ENGLISH,
         versionJsonUrl =
           prefs[Keys.VERSION_JSON_URL]
-            ?: "https://raw.githubusercontent.com/OWNER/REPO/main/version.json",
+            ?: "https://raw.githubusercontent.com/jeebanrai05-eng/Image-resizer/main/version.json",
       )
     }
 

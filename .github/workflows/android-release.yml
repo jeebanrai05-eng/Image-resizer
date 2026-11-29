@@ -27,20 +27,39 @@ jobs:
         if: hashFiles('gradlew') != ''
         run: chmod +x gradlew
 
+      - name: Ensure Debug Keystore Exists
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '[:space:]' < debug.keystore.base64 | base64 --decode > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storetype PKCS12 \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -alias androiddebugkey \
+                -storepass android \
+                -keypass android \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
       - name: Run unit tests
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew :app:testDebugUnitTest
+            ./gradlew :app:testDebugUnitTest --stacktrace
           else
-            gradle :app:testDebugUnitTest
+            gradle :app:testDebugUnitTest --stacktrace
           fi
 
       - name: Build Debug APK
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
+            ./gradlew assembleDebug --stacktrace
           else
-            gradle assembleDebug
+            gradle assembleDebug --stacktrace
           fi
 
       - name: Upload Debug APK
@@ -71,9 +90,9 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleRelease bundleRelease
+            ./gradlew assembleRelease bundleRelease --stacktrace
           else
-            gradle assembleRelease bundleRelease
+            gradle assembleRelease bundleRelease --stacktrace
           fi
 
       - name: Upload Signed Release Artifacts
