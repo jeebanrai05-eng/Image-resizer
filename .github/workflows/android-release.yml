@@ -49,17 +49,17 @@ jobs:
       - name: Run unit tests
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew :app:testDebugUnitTest --stacktrace
+            ./gradlew :app:testDebugUnitTest --stacktrace --console=plain
           else
-            gradle :app:testDebugUnitTest --stacktrace
+            gradle :app:testDebugUnitTest --stacktrace --console=plain
           fi
 
       - name: Build Debug APK
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --stacktrace --console=plain
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --stacktrace --console=plain
           fi
 
       - name: Upload Debug APK
@@ -68,18 +68,36 @@ jobs:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Decode Release Keystore (if configured)
+      - name: Decode & Verify Release Keystore
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "${{ github.workspace }}/my-upload-key.jks"
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Release signing secrets (KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS) are not set yet. Skipping signed release build."
+            echo "One or more secrets (KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) are missing or empty. Skipping signed release build."
+            exit 0
           fi
+
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "${{ github.workspace }}/my-upload-key.jks"; then
+            echo "::error::KEYSTORE_BASE64 is not valid Base64. Re-copy KEYSTORE_BASE64.txt cleanly without OCR/spaces."
+            exit 1
+          fi
+
+          if [ ! -s "${{ github.workspace }}/my-upload-key.jks" ]; then
+            echo "::error::Decoded my-upload-key.jks is empty. Check KEYSTORE_BASE64 secret."
+            exit 1
+          fi
+
+          if ! keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
+            echo "::error::Could not open keystore with STORE_PASSWORD or missing alias 'upload'. Verify STORE_PASSWORD, KEYSTORE_BASE64, and that keyAlias is 'upload'."
+            exit 1
+          fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "Release keystore verified successfully for alias 'upload'."
 
       - name: Build Signed Release APK & AAB
         if: steps.keystore.outputs.configured == 'true'
@@ -87,12 +105,11 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -f "./gradlew" ]; then
-            ./gradlew assembleRelease bundleRelease --stacktrace
+            ./gradlew assembleRelease bundleRelease --stacktrace --console=plain
           else
-            gradle assembleRelease bundleRelease --stacktrace
+            gradle assembleRelease bundleRelease --stacktrace --console=plain
           fi
 
       - name: Upload Signed Release Artifacts
