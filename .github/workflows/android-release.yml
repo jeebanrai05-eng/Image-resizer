@@ -91,8 +91,9 @@ jobs:
             exit 1
           fi
 
-          if ! keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias upload >/dev/null 2>&1; then
-            echo "::error::Could not open keystore with STORE_PASSWORD or missing alias 'upload'. Verify STORE_PASSWORD, KEYSTORE_BASE64, and that keyAlias is 'upload'."
+          if ! KEYTOOL_ERR=$(keytool -list -keystore "${{ github.workspace }}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias upload 2>&1); then
+            echo "::error::Keystore check failed: $KEYTOOL_ERR"
+            echo "Decoded keystore size: $(wc -c < "${{ github.workspace }}/my-upload-key.jks") bytes."
             exit 1
           fi
 
